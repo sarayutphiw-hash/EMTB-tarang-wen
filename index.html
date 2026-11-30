@@ -105,6 +105,9 @@ function solve(){
   if(st.pt||st.req[d]||AM[p+'_'+d]||u.length>2)return false;
   if(lim[p]&&cell.some(c=>!lim[p].includes(c)))return false;
   if(u.length==2&&!PAIR.includes([...u].sort().join('')))return false;
+  const TY=(a,k)=>AM[p+'_'+k]?'AM':a.includes('M')&&a.includes('A')?'MA':a.includes('A')?'A':a.includes('E')&&a.includes('N')?'EN':'';
+  const t0=am&&cell.includes('M')?'AM':TY(u,d);
+  if(t0&&t0==TY(R[p][d-1],d-1)&&t0==TY(R[p][d-2]||[],d-2))return false;
   for(const c of cell)for(const x of R[p][d-1])if(24+T[c][0]-T[x][1]<8&&!(am&&x=='A'&&c=='M'))return false;
   let k=0,ku=0;for(let i=d-1;i>0&&R[p][i].length;i--){k++;ku+=W(R[p][i])}
   return k<S.mx&&ku+W(u)<=S.mu;
