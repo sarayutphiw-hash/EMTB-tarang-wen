@@ -105,27 +105,27 @@ function solve(){
   if(st.pt||st.req[d]||AM[p+'_'+d]||u.length>2)return false;
   if(lim[p]&&cell.some(c=>!lim[p].includes(c)))return false;
   if(u.length==2&&!PAIR.includes([...u].sort().join('')))return false;
-  const TY=(a,k)=>AM[p+'_'+k]?'AM':a.includes('M')&&a.includes('A')?'MA':a.includes('A')?'A':a.includes('E')&&a.includes('N')?'EN':'';
+  const TY=(a,k)=>AM[p+'_'+k]?'AM':a.includes('M')&&a.includes('A')?'MA':a.includes('A')?'A':a.includes('E')&&a.includes('N')?'EN':a.includes('D')&&a.includes('E')?'DE':'';
   const t0=am&&cell.includes('M')?'AM':TY(u,d);
-  if(t0&&TY(R[p][d-1],d-1)&&TY(R[p][d-2]||[],d-2))return false;
+  if(t0&&TY(R[p][d-1],d-1)&&TY(R[p][d-2]||[],d-2)&&!(am&&TY(R[p][d-2]||[],d-2)=='A'))return false;
   for(const c of cell)for(const x of R[p][d-1])if(24+T[c][0]-T[x][1]<8&&!(am&&x=='A'&&c=='M'&&!R[p][d-1].includes('M')))return false;
   let k=0,ku=0;for(let i=d-1;i>0&&R[p][i].length;i--){k++;ku+=W(R[p][i])}
   return k<S.mx&&ku+W(u)<=S.mu;
  };
- const score=(p,d,cell)=>{const key=sj([...R[p][d],...cell]),k1=PK[p][d-1]||'',k2=PK[p][d-2]||'';
-  return U[p]-(NR[p]?2.5:0)+((S.staff[p].dm||1)>1&&cell.some(c=>c=='M'||c=='A')?.3:1)*((KC[p][key]||0)+(k1==key?1.5:0)+(k1==key&&k2==key?6:0))-9*(cell.length-1)+(()=>{let k=0;for(let i=d-1;i>0&&R[p][i].length;i--)k++;return k>=3?(k-2)*6:0})()+(cell.includes('M')&&cell.includes('A')?1.5:0)+(cell.some(c=>c=='M'||c=='A')?2.5*DM[p]/(S.staff[p].dm||1):((S.staff[p].dm||1)-1)*3)+(S.staff[p].wo>=0&&DW(d)==S.staff[p].wo&&S.hol[d]!=1?40:0)+jit[p]};
+ const PW=10,score=(p,d,cell)=>{const key=sj([...R[p][d],...cell]),k1=PK[p][d-1]||'',k2=PK[p][d-2]||'';
+  return U[p]-(NR[p]?2.5:0)+((S.staff[p].dm||1)>1&&cell.some(c=>c=='M'||c=='A')?.3:1)*((KC[p][key]||0)+(k1==key?1.5:0)+(k1==key&&k2==key?6:0))-9*(cell.length-1)+(()=>{let k=0;for(let i=d-1;i>0&&R[p][i].length;i--)k++;return k>=3?(k-2)*6:0})()+(cell.includes('M')&&cell.includes('A')?1.5:0)+(cell.some(c=>c=='M'||c=='A')?2.5*DM[p]/(S.staff[p].dm||1):((S.staff[p].dm||1)-1)*3)+(S.staff[p].wo>=0&&DW(d)==S.staff[p].wo&&S.hol[d]!=1?40:0)+(isH(d+1)&&cell.includes('A')&&!cell.includes('M')&&(R[p][d-1].includes('A')||(R[p][d-1].includes('E')&&(R[p][d-1].includes('N')||R[p][d-1].includes('D'))))?PW:0)+jit[p]};
  const put=(p,d,cell,am)=>{const b=W(R[p][d]);R[p][d].push(...cell);U[p]+=W(R[p][d])-b;DM[p]+=cell.filter(c=>c=='M'||c=='A').length;if(am)AM[p+'_'+d]=1};
  for(let d=1;d<=nd;d++){
   const ma=()=>R.filter(r=>r[d].includes('M')&&r[d].includes('A')).length;
   const snap=()=>({c:R.map(r=>[...r[d]]),u:[...U],m:[...DM],a:{...AM}});
   const load=s=>{s.c.forEach((c,p)=>{R[p][d]=[...c]});s.u.forEach((v,p)=>{U[p]=v});s.m.forEach((v,p)=>{DM[p]=v});for(const k in AM)delete AM[k];Object.assign(AM,s.a)};
   const base=snap();
-  const pickAM=()=>{let b=-1,bs=1e9;for(let p=0;p<n;p++){if(R[p][d].length||!R[p][d-1].includes('A')||R[p][d-1].includes('M')||!ok(p,d,['M'],1))continue;const s=score(p,d,['M']);if(s<bs){bs=s;b=p}}return b};
-  const fill=pre=>{
+  const pickAM=(k=0)=>{const L=[];for(let p=0;p<n;p++){if(R[p][d].length||!R[p][d-1].includes('A')||R[p][d-1].includes('M')||!ok(p,d,['M'],1))continue;L.push([score(p,d,['M']),p])}L.sort((x,y)=>x[0]-y[0]);return L[k]?L[k][1]:-1};
+  const fill=(pre,k)=>{
    load(base);
    const need={...(isH(d)?S.dem.hd:S.dem.wd)};
    S.staff.forEach((s,p)=>{if(s.pt&&s.fx[d])for(const c of s.fx[d]){const b=W(R[p][d]);R[p][d].push(c);U[p]+=W(R[p][d])-b;need[c]=Math.max(0,need[c]-1)}});
-   if(pre){const r=pickAM();if(r<0)return null;put(r,d,['M'],1);need.M=Math.max(0,need.M-1)}
+   if(pre){const r=pickAM(k);if(r<0)return null;put(r,d,['M'],1);need.M=Math.max(0,need.M-1)}
    const skip={},ord=isH(d)?'MDNAE':'NAMDE';
    for(;;){
     const c=[...ord].find(x=>need[x]>0&&!skip[x]);if(!c)break;
@@ -145,7 +145,7 @@ function solve(){
   };
   const tot=o=>o?Object.values(o).reduce((a,b)=>a+b,0):1e9;
   const n0=fill(0);
-  if(isH(d)&&(n0.D>0||n0.M>0)){const s0=snap(),t0=tot(n0);if(!(tot(fill(1))<t0))load(s0)}
+  if(n0.D>0||n0.M>0){const mm=o=>o?(o.D+o.M)*100+tot(o):1e9;let bs=snap(),bv=mm(n0);for(let k=0;k<10;k++){const o=fill(1,k);if(!o)break;if(mm(o)<bv){bv=mm(o);bs=snap()}}load(bs)}
   for(let p=0;p<n;p++)if(R[p][d].length){const k=sj(R[p][d]);PK[p][d]=k;KC[p][k]=(KC[p][k]||0)+1}
  }
  S.ro=R;S.am=AM;sv();ro();
