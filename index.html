@@ -47,7 +47,7 @@ td.n{text-align:left;position:sticky;left:0;background:var(--card)}
 
 <section class="cfg"><h2>4) รายชื่อเจ้าหน้าที่</h2><div class="sc"><table id="stf"></table></div>
 <div class="row" style="margin-top:6px"><button onclick="addP()">+ เพิ่มชื่อ</button>
-<span class="mut">ระบบเกลี่ยจำนวนเวรให้เท่าๆ กัน คนที่ไม่ขอหยุดเลยจะได้เวรมากกว่า 2-3 เวร · จำกัดเวร เช่น A หรือ DE (เว้นว่าง = จัดได้ทุกเวร)</span></div></section>
+<span class="mut">ระบบเกลี่ยจำนวนเวรให้เท่าๆ กัน คนที่ไม่ขอหยุดเลยจะได้เวรมากกว่า 2-3 เวร · จำกัดเวร เช่น A หรือ DE (เว้นว่าง = จัดได้ทุกเวร) · ไม่ชอบเวร: พิมพ์เวร เช่น N, E1 หรือเวรต่อเนื่อง เช่น A>M (A ต่อ M), E>A (ระบบจะเลี่ยงถ้าเป็นไปได้)</span></div></section>
 
 <section class="cfg"><h2>5) ขอเวรหยุด (กดช่องเพื่อสลับ)</h2><div class="sc"><table id="req"></table></div></section>
 
@@ -81,7 +81,7 @@ function init(){
  $('cal').innerHTML=days().map(d=>`<button class="${S.hol[d]==1?'h1':S.hol[d]==2?'h2':isH(d)?'we':''}" onclick="tog(${d})">${d}<br>${WD[DW(d)]}</button>`).join('');
  $('dem').innerHTML='<tr><th></th>'+'DENMA'.split('').map(c=>`<th>${c}</th>`).join('')+'</tr>'+
   [['wd','วันธรรมดา'],['hd','วันหยุด']].map(([k,l])=>`<tr><td class="n">${l}</td>`+'DENMA'.split('').map(c=>`<td><input type="number" min="0" value="${S.dem[k][c]}" onchange="S.dem.${k}.${c}=+this.value;sv()"></td>`).join('')+'</tr>').join('');
- $('stf').innerHTML='<tr><th>#</th><th>ชื่อ-สกุล</th><th>รหัส</th><th>PT</th><th>จำกัดเวร</th><th>ดอนเมือง ×</th><th>หยุดประจำ</th><th>ไม่ชอบเวร</th><th></th></tr>'+S.staff.map((p,i)=>`<tr><td>${i+1}</td><td><input value="${p.n}" onchange="S.staff[${i}].n=this.value;sv();rq();fxr()"></td><td><input style="width:80px" value="${p.id}" onchange="S.staff[${i}].id=this.value;sv()"></td><td><input type="checkbox" ${p.pt?'checked':''} onchange="S.staff[${i}].pt=this.checked;S.ro=null;sv();init()"></td>${p.pt?'<td class="mut">Part-time</td><td></td><td></td><td></td>':`<td><input style="width:70px" value="${p.lim}" onchange="S.staff[${i}].lim=this.value;sv()"></td><td><input type="number" step="0.1" min="0" style="width:60px" value="${p.dm||1}" onchange="S.staff[${i}].dm=+this.value;sv()"></td><td><select onchange="S.staff[${i}].wo=+this.value;sv()">${[-1,0,1,2,3,4,5,6].map(v=>`<option value="${v}" ${(p.wo===undefined?-1:p.wo)==v?'selected':''}>${v<0?'ไม่มี':WD[v]}</option>`).join('')}</select></td><td><input style="width:84px" placeholder="เช่น N, E1" value="${p.dis||''}" onchange="S.staff[${i}].dis=this.value;sv()"></td>`}<td><button onclick="delP(${i})">ลบ</button></td></tr>`).join('');
+ $('stf').innerHTML='<tr><th>#</th><th>ชื่อ-สกุล</th><th>รหัส</th><th>PT</th><th>จำกัดเวร</th><th>ดอนเมือง ×</th><th>หยุดประจำ</th><th>ไม่ชอบเวร</th><th></th></tr>'+S.staff.map((p,i)=>`<tr><td>${i+1}</td><td><input value="${p.n}" onchange="S.staff[${i}].n=this.value;sv();rq();fxr()"></td><td><input style="width:80px" value="${p.id}" onchange="S.staff[${i}].id=this.value;sv()"></td><td><input type="checkbox" ${p.pt?'checked':''} onchange="S.staff[${i}].pt=this.checked;S.ro=null;sv();init()"></td>${p.pt?'<td class="mut">Part-time</td><td></td><td></td><td></td>':`<td><input style="width:70px" value="${p.lim}" onchange="S.staff[${i}].lim=this.value;sv()"></td><td><input type="number" step="0.1" min="0" style="width:60px" value="${p.dm||1}" onchange="S.staff[${i}].dm=+this.value;sv()"></td><td><select onchange="S.staff[${i}].wo=+this.value;sv()">${[-1,0,1,2,3,4,5,6].map(v=>`<option value="${v}" ${(p.wo===undefined?-1:p.wo)==v?'selected':''}>${v<0?'ไม่มี':WD[v]}</option>`).join('')}</select></td><td><input style="width:110px" placeholder="เช่น N, E1, A>M" value="${p.dis||''}" onchange="S.staff[${i}].dis=this.value;sv()"></td>`}<td><button onclick="delP(${i})">ลบ</button></td></tr>`).join('');
  rq();fxr();ro();fit();
 }
 function rq(){
@@ -99,7 +99,7 @@ function delP(i){if(confirm('ลบ '+S.staff[i].n+'?')){S.staff.splice(i,1);S.r
 function solve(){
  const nd=ND(),n=S.staff.length,R=S.staff.map(()=>Array.from({length:nd+2},()=>[])),AM={},U=S.staff.map(()=>0);
  const lim=S.staff.map(p=>(p.lim||'').toUpperCase().replace(/[^DENMA]/g,'')),jit=S.staff.map(()=>Math.random()*.05),NR=S.staff.map(p=>!Object.keys(p.req).length);
- const DM=S.staff.map(()=>0),DIS=S.staff.map(p=>{const t=(p.dis||'').toUpperCase().split(/[^A-Z0-9]+/).filter(Boolean);return k=>t.some(x=>x.length==1?k.includes(x):x=='E1'?k=='EN':x=='D2'?k=='DE':x=='MN'?k=='NM':k==x)}),KC=S.staff.map(()=>({})),PK=S.staff.map(()=>[]),srt=a=>[...a].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));
+ const DM=S.staff.map(()=>0),mk=x=>k=>x.length==1?k.includes(x):x=='E1'?k=='EN':x=='D2'?k=='DE':x=='MN'?k=='NM':k==x,DIS=S.staff.map(p=>{let s=(p.dis||'').toUpperCase();const tr=[];s=s.replace(/([A-Z0-9]+)\s*(?:>|→|-|ต่อ)\s*([A-Z0-9]+)/g,(_,a,b)=>{tr.push([mk(a),mk(b)]);return ' '});const t=s.split(/[^A-Z0-9]+/).filter(Boolean).map(mk);return{s:k=>t.some(f=>f(k)),t:tr}}),KC=S.staff.map(()=>({})),PK=S.staff.map(()=>[]),srt=a=>[...a].sort((x,y)=>ORD.indexOf(x)-ORD.indexOf(y));
  const ok=(p,d,cell,am)=>{
   const st=S.staff[p],cur=R[p][d],u=[...cur,...cell];
   if(st.pt||st.req[d]||AM[p+'_'+d]||u.length>2)return false;
@@ -113,7 +113,7 @@ function solve(){
   return k<S.mx&&ku+W(u)<=S.mu;
  };
  const PW=10,score=(p,d,cell)=>{const key=sj([...R[p][d],...cell]),k1=PK[p][d-1]||'',k2=PK[p][d-2]||'';
-  return U[p]-(NR[p]?2.5:0)+((S.staff[p].dm||1)>1&&cell.some(c=>c=='M'||c=='A')?.3:1)*((KC[p][key]||0)+(k1==key?1.5:0)+(k1==key&&k2==key?6:0))-9*(cell.length-1)+(()=>{let k=0;for(let i=d-1;i>0&&R[p][i].length;i--)k++;return k>=3?(k-2)*6:0})()+(cell.includes('M')&&cell.includes('A')?1.5:0)+(cell.some(c=>c=='M'||c=='A')?2.5*DM[p]/(S.staff[p].dm||1):((S.staff[p].dm||1)-1)*3)+(S.staff[p].wo>=0&&DW(d)==S.staff[p].wo&&S.hol[d]!=1?40:0)+(isH(d+1)&&cell.includes('A')&&!cell.includes('M')&&((R[p][d-1].includes('A')&&R[p][d-1].includes('M'))||(R[p][d-1].includes('E')&&R[p][d-1].includes('N'))||AM[p+'_'+(d-1)])?PW:0)+(DIS[p](key)?30:0)+jit[p]};
+  return U[p]-(NR[p]?2.5:0)+((S.staff[p].dm||1)>1&&cell.some(c=>c=='M'||c=='A')?.3:1)*((KC[p][key]||0)+(k1==key?1.5:0)+(k1==key&&k2==key?6:0))-9*(cell.length-1)+(()=>{let k=0;for(let i=d-1;i>0&&R[p][i].length;i--)k++;return k>=3?(k-2)*6:0})()+(cell.includes('M')&&cell.includes('A')?1.5:0)+(cell.some(c=>c=='M'||c=='A')?2.5*DM[p]/(S.staff[p].dm||1):((S.staff[p].dm||1)-1)*3)+(S.staff[p].wo>=0&&DW(d)==S.staff[p].wo&&S.hol[d]!=1?40:0)+(isH(d+1)&&cell.includes('A')&&!cell.includes('M')&&((R[p][d-1].includes('A')&&R[p][d-1].includes('M'))||(R[p][d-1].includes('E')&&R[p][d-1].includes('N'))||AM[p+'_'+(d-1)])?PW:0)+(DIS[p].s(key)?30:0)+(DIS[p].t.some(([a,b])=>b(key)&&R[p][d-1].length&&a(sj(R[p][d-1])))?30:0)+jit[p]};
  const put=(p,d,cell,am)=>{const b=W(R[p][d]);R[p][d].push(...cell);U[p]+=W(R[p][d])-b;DM[p]+=cell.filter(c=>c=='M'||c=='A').length;if(am)AM[p+'_'+d]=1};
  for(let d=1;d<=nd;d++){
   const ma=()=>R.filter(r=>r[d].includes('M')&&r[d].includes('A')).length;
