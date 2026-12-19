@@ -143,10 +143,15 @@ function solve(){
     if(b<0)break;put(b,d,[c]);need[c]--}
    TR=1;
    const full=S.staff.map((s,q)=>q).filter(q=>!S.staff[q].pt&&!S.staff[q].buddy),avg=full.reduce((t,q)=>t+U[q],0)/(full.length||1);
+   const MNT=new Set();S.staff.forEach(s=>{if(s.buddy&&!s.pt){const nm=s.buddy.split(/[,;]+/).map(x=>x.trim()).filter(Boolean);S.staff.forEach((m,q)=>{if(nm.some(x=>m.n.includes(x)))MNT.add(q)})}});
    S.staff.forEach((s,p)=>{if(!s.buddy||s.pt||R[p][d].length||U[p]>avg+.5)return;
     const nm=s.buddy.split(/[,;]+/).map(x=>x.trim()).filter(Boolean);let best=null,bs=1e9;
     S.staff.forEach((m,q)=>{if(q==p||!nm.some(x=>m.n.includes(x)))return;const c=R[q][d];if(!c.length||AM[q+'_'+d])return;const o=srt(c);if(o.includes('M')||o.includes('A')||!ok(p,d,o,0))return;const sc=score(p,d,o);if(sc<bs){bs=sc;best=o}});
-    if(best){put(p,d,best);for(const x of best)need[x]=Math.max(0,need[x]-1)}});
+    if(!best)return;
+    if(!best.every(x=>need[x]>0)){const key=sj(best);let rel=-1,bu=-1;
+     S.staff.forEach((m,q)=>{if(q==p||m.pt||m.buddy||MNT.has(q)||AM[q+'_'+d]||sj(R[q][d])!=key)return;if(U[q]>bu){bu=U[q];rel=q}});
+     if(rel<0)return;U[rel]-=W(R[rel][d]);R[rel][d]=[]}
+    put(p,d,best);for(const x of best)need[x]=Math.max(0,need[x]-1)});
    TR=0;
    return need;
   };
